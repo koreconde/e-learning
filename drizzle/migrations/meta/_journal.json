@@ -8,6 +8,13 @@
       "when": 1794077702072,
       "tag": "0000_daily_health_monitor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796649192470,
+      "tag": "0001_secure_verified_admin_grants_and_test_access",
+      "breakpoints": true
     }
   ]
 }

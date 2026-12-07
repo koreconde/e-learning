@@ -6,6 +6,7 @@ import { sendLeadToEscapeVision } from "../_shared/escapevision.ts";
 import { sendAuditedEmail } from "../_shared/send-audited-email.ts";
 import { requiresPhoneVerification } from "../_shared/phone-verification-policy.ts";
 import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
+import { canReplaceLead, TEST_ACCESS_DURATION_MS } from "../_shared/test-access-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -141,7 +142,7 @@ async function verifyTurnstile(token: string, ip: string | null): Promise<{ ok: 
     return { ok: !!data.success, codes: Array.isArray(data["error-codes"]) ? data["error-codes"] : [] };
   } catch (e) {
     console.error("Turnstile network error", e);
-    return false;
+    return { ok: false, codes: ["network-error"] };
   }
 }
 
@@ -242,6 +243,13 @@ Deno.serve(async (req) => {
 
 
   const leadToken = crypto.randomUUID();
+  // Email alone is not proof of ownership. Only OTP for the stored phone permits a retake.
+  const { data: existing, error: existingError } = await supabase.from("leads")
+    .select("id,phone").eq("email", data.email).maybeSingle();
+  if (existingError) return jsonResponse({ error: "Errore nel salvataggio. Riprova." }, 500);
+  if (existing && !canReplaceLead(existing.phone, normalizedPhone, phoneVerified)) {
+    return jsonResponse({ error: "Impossibile aggiornare questo contatto. Usa i dati originali e verifica il telefono." }, 409);
+  }
   const scoring = scoreLead({
     goal: data.goal,
     timeline: data.timeline,
@@ -250,15 +258,14 @@ Deno.serve(async (req) => {
     utm_source: data.attribution.utm_source ?? null,
     utm_medium: data.attribution.utm_medium ?? null,
   });
-  const { data: inserted, error } = await supabase
-    .from("leads")
-    .upsert({
+  const values = {
       name: data.name,
       email: data.email,
       phone: normalizedPhone,
       phone_verified: phoneVerified,
       consent: true,
       lead_token: leadToken,
+      test_access_expires_at: new Date(Date.now() + TEST_ACCESS_DURATION_MS).toISOString(),
 
       // Reset test state: a re-submission with the same email is a new attempt
       completed: false,
@@ -281,12 +288,16 @@ Deno.serve(async (req) => {
       utm_term: data.attribution.utm_term ?? null,
       referrer: data.attribution.referrer ?? null,
       landing_url: data.attribution.landing_url ?? null,
-    }, { onConflict: "email", ignoreDuplicates: false })
-    .select("id")
-    .single();
+    };
+  // Guard the write too: a concurrent request must not change the ownership checked above.
+  const { data: inserted, error } = existing
+    ? await supabase.from("leads").update(values).eq("id", existing.id)
+      .eq("phone", normalizedPhone).select("id").single()
+    : await supabase.from("leads").insert(values).select("id").single();
 
   if (error) {
     console.error("Lead insert failed", error);
+    if (error.code === "23505") return jsonResponse({ error: "Impossibile aggiornare questo contatto. Ripeti la verifica del telefono." }, 409);
     return jsonResponse({ error: "Errore nel salvataggio. Riprova." }, 500);
   }
 

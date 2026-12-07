@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ListeningView, SpeakingView } from "@/components/test/QuestionTypes";
 import type { ListeningQ, SpeakingQ } from "@/data/questions";
 import { ServiceFailure } from "@/lib/service-errors";
+import { setTestAccessToken } from "@/lib/test-access";
 
 const mocks = vi.hoisted(() => ({ load: vi.fn(), invoke: vi.fn() }));
 vi.mock("@/lib/test-audio", () => ({ loadTestAudio: mocks.load }));
@@ -34,6 +35,7 @@ class FakeRecorder {
   stop() { this.state = "inactive"; this.ondataavailable?.({ data: new Blob(["real-recording-fixture"], { type: this.mimeType }) }); this.onstop?.(); }
 }
 beforeEach(() => {
+  setTestAccessToken("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
   mocks.load.mockResolvedValue("blob:test-audio");
   vi.stubGlobal("Audio", FakeAudio);
   vi.stubGlobal("MediaRecorder", FakeRecorder);
@@ -106,7 +108,7 @@ describe("Mobile audio lifecycle", () => {
     fireEvent.click(screen.getByRole("button", { name: "Registra risposta" }));
     fireEvent.click(await screen.findByRole("button", { name: "Ferma registrazione" }));
     await waitFor(() => expect(change).toHaveBeenCalledWith("My name is Alex"));
-    expect(mocks.invoke).toHaveBeenCalledWith("transcribe-audio", { body: { audio: expect.any(String), mimeType: "audio/mp4" } });
+    expect(mocks.invoke).toHaveBeenCalledWith("transcribe-audio", { body: { audio: expect.any(String), mimeType: "audio/mp4" }, headers: { "x-test-token": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" } });
     expect(stopTrack).toHaveBeenCalledTimes(1);
   });
   it("releases microphone on exit without submitting a recording", async () => {

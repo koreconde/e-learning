@@ -1,20 +1,20 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { syncLeadToCrm, deriveSource } from "../_shared/crm-sync.ts";
 
-// Funzione temporanea: risincronizza i lead recenti verso il CRM.
-// Protetta da token usa-e-getta passato come query param ?t=
-const TOKEN = "rsync-9f3k2m8x4q1n6-tmp";
+// Restricted to authenticated administrators; never accept source-code credentials.
 
 Deno.serve(async (req) => {
-  const url = new URL(req.url);
-  if (url.searchParams.get("t") !== TOKEN) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
-
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
+  const { data: { user }, error: authError } = await supabase.auth.getUser(authorization.slice(7));
+  if (authError || !user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+  const { data: admin, error: roleError } = await supabase.from("user_roles")
+    .select("user_id").eq("user_id", user.id).eq("role", "admin").maybeSingle();
+  if (roleError || !admin) return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 });
 
   const { data: leads, error } = await supabase
     .from("leads")

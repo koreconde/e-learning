@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Fix four selected security findings: verified admin signup and confirmation-update trigger applied, guarded lead replacement and admin-only CRM resync deployed. Ownership-denial handler test and live unauthenticated export denial pass; selected findings marked fixed.
+- [ ] Activate the two selected paid-audio protections after the user publishes the updated website, then deploy text-to-speech/transcribe-audio and recheck live access. Code and client credential delivery are ready; 60 frontend tests and three isolated server tests pass. Blocked on coordinated publication, because enforcing the new credential before updating the live website would break existing listening and speaking. No synthetic leads, verification messages or paid test calls were made.
+
 - [x] Restore the shared phone-verification gate: Twilio balance and Verify service return 200 after reconnect, four affected functions deployed, 11 regression tests pass and the intercepted 390px form waits for OTP before sending. Publication requested; live frontend rollout and actual phone delivery remain unverified (no real codes or synthetic leads sent).
 
 - [x] Sweep Twilio funding/auth failures across WhatsApp, SMS, code checking and daily monitoring; 13 regression checks and intercepted 390px browser check pass. Updated functions deployed; frontend awaits publication. Lead gate and settled records unchanged.

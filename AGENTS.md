@@ -1,5 +1,9 @@
 # Architecture rules
 
+- Issue time-limited audio access only after a saved lead, require its token for paid audio calls and preserve private monitor access; this prevents public credit consumption without visitor accounts.
+- Require verified inbox ownership before allowlist-based admin grants, including email confirmation updates; this prevents signup impersonation.
+- Permit replacement of an existing email-keyed lead only after OTP proves the stored phone, with a conditional database write; this prevents contact takeover while preserving legitimate retakes.
+
 - Share the phone-verification enablement policy between the form and lead handler so the client and server cannot disagree about requiring OTP.
 
 - Run daily monitoring through a token-protected scheduled function with a database lease, per-day persisted checks, deterministic alert keys and persisted AI pause state; never create synthetic leads or send verification codes.

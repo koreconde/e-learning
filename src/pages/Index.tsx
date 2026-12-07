@@ -14,6 +14,7 @@ import { fbqTrack, ttqTrack, ttqIdentify } from "@/lib/fpixel";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { readAdsAttribution } from "@/lib/ads-attribution";
+import { setTestAccessToken } from "@/lib/test-access";
 
 type Stage = "landing" | "test" | "result";
 
@@ -67,6 +68,7 @@ const Index = () => {
       }
 
       leadTokenRef.current = data.leadToken as string;
+      setTestAccessToken(leadTokenRef.current);
     } catch (e) {
       console.error(e);
       toast({ title: "Errore di rete", description: "Riprova tra qualche istante.", variant: "destructive" });
@@ -123,8 +125,8 @@ const Index = () => {
   };
 
   useEffect(() => {
-    return;
-  }, [stage]);
+    return () => setTestAccessToken(null);
+  }, []);
 
   if (stage === "test") return <TestRunner onFinish={handleTestFinish} />;
   if (stage === "result" && result && lead)

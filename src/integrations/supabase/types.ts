@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -40,6 +41,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -72,6 +74,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -100,6 +103,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -123,6 +127,7 @@ export type Database = {
           pause_reason: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           ai_paused?: boolean
           id?: boolean
@@ -140,21 +145,22 @@ export type Database = {
       health_monitor_runs: {
         Row: {
           alert_status: string | null
-          checks: Json
+          checks: NonNullable<Json>
           completed_at: string | null
           day: string
           lease_until: string
         }
+        ComputedFields: never
         Insert: {
           alert_status?: string | null
-          checks?: Json
+          checks?: NonNullable<Json>
           completed_at?: string | null
           day: string
           lease_until: string
         }
         Update: {
           alert_status?: string | null
-          checks?: Json
+          checks?: NonNullable<Json>
           completed_at?: string | null
           day?: string
           lease_until?: string
@@ -189,6 +195,7 @@ export type Database = {
           phone_verified: boolean
           referrer: string | null
           score: number | null
+          test_access_expires_at: string | null
           timeline: string | null
           total: number | null
           utm_campaign: string | null
@@ -197,6 +204,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           call_notes?: string | null
@@ -224,6 +232,7 @@ export type Database = {
           phone_verified?: boolean
           referrer?: string | null
           score?: number | null
+          test_access_expires_at?: string | null
           timeline?: string | null
           total?: number | null
           utm_campaign?: string | null
@@ -259,6 +268,7 @@ export type Database = {
           phone_verified?: boolean
           referrer?: string | null
           score?: number | null
+          test_access_expires_at?: string | null
           timeline?: string | null
           total?: number | null
           utm_campaign?: string | null
@@ -281,6 +291,7 @@ export type Database = {
           verified: boolean
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -313,6 +324,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -336,6 +348,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

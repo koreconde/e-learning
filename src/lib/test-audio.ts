@@ -1,4 +1,5 @@
 import { readServiceFailure } from "./service-errors";
+import { testAccessHeaders } from "./test-access";
 
 const cache = new Map<string, Promise<string>>();
 
@@ -12,6 +13,7 @@ export function loadTestAudio(text: string): Promise<string> {
       "Content-Type": "application/json",
       apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      ...testAccessHeaders(),
     },
     body: JSON.stringify({ text, voice: "nova" }),
   }).then(async (response) => {

@@ -1,12 +1,15 @@
+import { requireTestAccess } from "../_shared/require-test-access.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-test-token",
 };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    if (!(await requireTestAccess(req))) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) {
       return new Response(JSON.stringify({ error: "Missing LOVABLE_API_KEY" }), {

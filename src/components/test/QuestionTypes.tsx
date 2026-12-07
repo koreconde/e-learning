@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { functionFailure, ServiceFailure } from "@/lib/service-errors";
+import { testAccessHeaders } from "@/lib/test-access";
 import type {
   MultipleChoiceQ,
   FillBlankQ,
@@ -356,7 +357,7 @@ export const SpeakingView = ({ q, transcript, onChange, onSubmit, locked, onInpu
             reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
             reader.readAsDataURL(blob);
           });
-          const { data, error: requestError } = await supabase.functions.invoke("transcribe-audio", { body: { audio, mimeType: blob.type } });
+          const { data, error: requestError } = await supabase.functions.invoke("transcribe-audio", { body: { audio, mimeType: blob.type }, headers: testAccessHeaders() });
           if (requestError) throw await functionFailure(requestError, "Trascrizione non disponibile. Riprova o scrivi la risposta.");
           if (!activeRef.current) return;
           const text = (data as { text?: string })?.text?.trim();
