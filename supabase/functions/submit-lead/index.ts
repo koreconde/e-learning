@@ -7,6 +7,7 @@ import { sendAuditedEmail } from "../_shared/send-audited-email.ts";
 import { requiresPhoneVerification } from "../_shared/phone-verification-policy.ts";
 import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
 import { canReplaceLead, TEST_ACCESS_DURATION_MS } from "../_shared/test-access-policy.ts";
+import { logAdminNotificationFailure } from "../_shared/notification-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -171,7 +172,7 @@ Deno.serve(async (req) => {
 
   // Time check: must take at least 2 seconds to fill the form
   if (data.elapsedMs < 2000) {
-    console.log("Form submitted too fast", { elapsedMs: data.elapsedMs, email: data.email });
+    console.log("Form submitted too fast", { elapsedMs: data.elapsedMs });
     return jsonResponse({ success: true, leadToken: crypto.randomUUID(), spam: true });
   }
 
@@ -360,7 +361,7 @@ Deno.serve(async (req) => {
         .then((res) => {
           console.log("admin email outcome", { sent: res.sent });
         })
-        .catch((e) => console.error("admin email exception", addr, e)),
+        .catch(() => logAdminNotificationFailure("lead")),
     ),
   );
 

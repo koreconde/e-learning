@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Fix the five newly selected privacy/export findings: removed contact data from CRM outcomes, fast-submission logs and staff-notification failures; all CSV cells neutralize formula triggers. 23 frontend and six isolated server checks pass; four CRM-sharing functions deployed; live fast-submission log contains only elapsed time. Five findings marked fixed. CSV protection requires frontend publication; actual admin export and real notification delivery were not exercised.
+- [x] Scope audit: read the lead form handler, test completion handler, shared CRM delivery, both CRM resend functions, shared email delivery and the admin CSV export. Selected paths follow the new rules; remaining token, honeypot and unrelated provider-error logs were deliberately unchanged because they are outside the selected findings. No settled contacts, sent emails, permissions or configuration changed.
+
 - [x] Fix four selected security findings: verified admin signup and confirmation-update trigger applied, guarded lead replacement and admin-only CRM resync deployed. Ownership-denial handler test and live unauthenticated export denial pass; selected findings marked fixed.
 - [ ] Activate the two selected paid-audio protections after the user publishes the updated website, then deploy text-to-speech/transcribe-audio and recheck live access. Code and client credential delivery are ready; 60 frontend tests and three isolated server tests pass. Blocked on coordinated publication, because enforcing the new credential before updating the live website would break existing listening and speaking. No synthetic leads, verification messages or paid test calls were made.
 

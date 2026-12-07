@@ -71,13 +71,13 @@ export async function syncLeadToCrm(payload: CrmLeadPayload): Promise<void> {
         data_ingresso: payload.data_ingresso ?? new Date().toISOString(),
       }),
     });
-    const text = await res.text();
+    await res.text();
     if (!res.ok) {
-      console.error("CRM sync failed", res.status, text.slice(0, 500));
+      console.error("CRM sync failed", res.status);
     } else {
-      console.log("CRM sync ok", payload.email);
+      console.log("CRM sync ok");
     }
-  } catch (e) {
-    console.error("CRM sync exception", e);
+  } catch {
+    console.error("CRM sync exception");
   }
 }

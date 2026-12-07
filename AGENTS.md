@@ -1,5 +1,8 @@
 # Architecture rules
 
+- Encode every lead-export cell with the shared CSV encoder so visitor text cannot become spreadsheet formulas.
+- Keep CRM outcomes and failed admin notifications free of recipients, response bodies and exception contents because upstream failures may echo personal data.
+
 - Issue time-limited audio access only after a saved lead, require its token for paid audio calls and preserve private monitor access; this prevents public credit consumption without visitor accounts.
 - Require verified inbox ownership before allowlist-based admin grants, including email confirmation updates; this prevents signup impersonation.
 - Permit replacement of an existing email-keyed lead only after OTP proves the stored phone, with a conditional database write; this prevents contact takeover while preserving legitimate retakes.

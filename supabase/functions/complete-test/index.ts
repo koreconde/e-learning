@@ -3,6 +3,7 @@ import { z } from "npm:zod@3.23.8";
 import { syncLeadToCrm, deriveSource } from "../_shared/crm-sync.ts";
 import { sendAuditedEmail } from "../_shared/send-audited-email.ts";
 import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
+import { logAdminNotificationFailure } from "../_shared/notification-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -154,7 +155,7 @@ Deno.serve(async (req) => {
           idempotencyKey: `test-result-admin-${addr}-${idemBase}`,
           templateData: emailPayload,
         })
-        .catch((e) => console.error("admin result email exception", addr, e)),
+        .catch(() => logAdminNotificationFailure("result")),
     ),
   );
 

@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 import { CalendarPlus, Download, LogOut, Mail, RefreshCw, StickyNote, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { encodeCsvCell } from "@/lib/csv";
 
 const OUTCOMES = [
   { value: "da_contattare", label: "Da contattare", color: "bg-slate-500" },
@@ -389,7 +390,7 @@ export default function AdminLeads() {
       l.completed_at ? new Date(l.completed_at).toLocaleString("it-IT") : "",
     ]);
     const csv = [headers, ...rows]
-      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .map((r) => r.map(encodeCsvCell).join(","))
       .join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
