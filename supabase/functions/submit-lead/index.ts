@@ -267,7 +267,6 @@ Deno.serve(async (req) => {
       total: null,
       errors: null,
       completed_at: null,
-      contact_preference: null,
 
       goal: data.goal,
       timeline: data.timeline,

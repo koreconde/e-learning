@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
   const { data: leads, error } = await supabase
     .from("leads")
     .select(
-      "name,email,phone,goal,timeline,lead_score,lead_quality,contact_preference,level,score,total,completed,created_at,call_status,call_notes,assigned_to,utm_source,utm_medium,utm_campaign,utm_content,utm_term,referrer,landing_url",
+      "name,email,phone,goal,timeline,lead_score,lead_quality,level,score,total,completed,created_at,call_status,call_notes,assigned_to,utm_source,utm_medium,utm_campaign,utm_content,utm_term,referrer,landing_url",
     )
     .order("created_at", { ascending: true })
     .range(offset, offset + limit - 1);
@@ -69,7 +69,6 @@ Deno.serve(async (req) => {
       telefono: lead.phone,
       obiettivo: lead.goal,
       tempistica: lead.timeline,
-      contatto: lead.contact_preference,
       qualita: lead.lead_quality,
       score: lead.lead_score,
       livello: lead.level,
@@ -79,7 +78,7 @@ Deno.serve(async (req) => {
       data_ingresso: lead.created_at,
       fonte,
       ...attribution,
-      note: `Fonte: ${fonte} | Livello: ${lead.level ?? "-"} | Test: ${lead.score ?? "-"}/${lead.total ?? "-"} | Qualità: ${lead.lead_quality ?? "-"} (${lead.lead_score ?? "-"}/100) | Obiettivo: ${lead.goal ?? "-"} | Tempistica: ${lead.timeline ?? "-"} | Contatto: ${lead.contact_preference ?? "-"} | Esito: ${lead.call_status ?? "-"} | Assegnato: ${lead.assigned_to ?? "-"}${lead.call_notes ? ` | Note: ${lead.call_notes}` : ""}`,
+      note: `Fonte: ${fonte} | Livello: ${lead.level ?? "-"} | Test: ${lead.score ?? "-"}/${lead.total ?? "-"} | Qualità: ${lead.lead_quality ?? "-"} (${lead.lead_score ?? "-"}/100) | Obiettivo: ${lead.goal ?? "-"} | Tempistica: ${lead.timeline ?? "-"} | Esito: ${lead.call_status ?? "-"} | Assegnato: ${lead.assigned_to ?? "-"}${lead.call_notes ? ` | Note: ${lead.call_notes}` : ""}`,
     });
     sent++;
   }

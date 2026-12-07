@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
   // Look up lead by token
   const { data: lead, error: lookupError } = await supabase
     .from("leads")
-    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, contact_preference, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_url, created_at")
+    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_url, created_at")
     .eq("lead_token", leadToken)
     .maybeSingle();
 
@@ -123,7 +123,6 @@ Deno.serve(async (req) => {
       telefono: lead.phone,
       obiettivo: lead.goal ?? null,
       tempistica: lead.timeline ?? null,
-      contatto: lead.contact_preference ?? null,
       qualita: lead.lead_quality ?? null,
       score: lead.lead_score ?? null,
       livello: level,
@@ -133,7 +132,7 @@ Deno.serve(async (req) => {
       fonte,
       ...attribution,
       data_ingresso: lead.created_at ?? null,
-      note: `Fonte: ${fonte} | Livello: ${level} | Test: ${score}/${total} | Qualità: ${lead.lead_quality ?? "-"} (${lead.lead_score ?? "-"}/100) | Obiettivo: ${lead.goal ?? "-"} | Tempistica: ${lead.timeline ?? "-"} | Contatto: ${lead.contact_preference ?? "-"}`,
+      note: `Fonte: ${fonte} | Livello: ${level} | Test: ${score}/${total} | Qualità: ${lead.lead_quality ?? "-"} (${lead.lead_score ?? "-"}/100) | Obiettivo: ${lead.goal ?? "-"} | Tempistica: ${lead.timeline ?? "-"}`,
     });
   }
 

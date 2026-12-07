@@ -11,7 +11,6 @@ export interface CrmLeadPayload {
   tempistica?: string | null;
   eta?: string | null;
   occupazione?: string | null;
-  contatto?: string | null;
   qualita?: string | null;
   score?: number | null;
   livello?: string | null;
