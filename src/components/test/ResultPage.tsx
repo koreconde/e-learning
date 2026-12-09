@@ -121,7 +121,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
               }}
               className="group flex items-center gap-5 rounded-full bg-accent pl-7 pr-2 py-2 text-base font-semibold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-lg"
             >
-              <span>Scegli giorno e ora della consulenza</span>
+              <span>Prenota la consulenza gratuita</span>
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="h-4 w-4" />
               </span>
@@ -145,12 +145,10 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
                   window.top?.location.assign(url);
                 }
               }}
-              className="group flex items-center gap-5 rounded-full bg-success pl-7 pr-2 py-2 text-base font-semibold text-success-foreground shadow-elegant transition-all hover:-translate-y-0.5 hover:bg-success/90 md:text-lg"
+              className="inline-flex items-center gap-2 text-sm text-background/60 underline-offset-4 transition-colors hover:text-background hover:underline"
             >
+              <MessageCircle className="h-4 w-4" />
               <span>Preferisco organizzarla su WhatsApp</span>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background/15 text-white transition-transform group-hover:translate-x-0.5">
-                <MessageCircle className="h-5 w-5" />
-              </span>
             </a>
             <button
               onClick={() => toast.success(`Risultato dettagliato inviato a ${email}`)}
