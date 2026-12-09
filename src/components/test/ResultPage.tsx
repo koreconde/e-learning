@@ -21,6 +21,14 @@ interface ResultPageProps {
 export const ResultPage = ({ result, name, email }: ResultPageProps) => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const shareText = encodeURIComponent(`Ho ottenuto il livello ${result.level} su Escape Campus! Prova anche tu il test gratuito.`);
+  const openBooking = () => {
+    fbqTrack("Schedule", {
+      content_name: "Speaking Test Booking",
+      level: result.level,
+      score: result.score,
+    });
+    setBookingOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -56,6 +64,17 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           <p className="mt-6 text-muted-foreground">
             Basato su <span className="font-semibold text-foreground">{result.score}</span> risposte corrette su {result.total}
           </p>
+          <div className="mt-6 flex justify-center">
+            <button
+              onClick={openBooking}
+              className="group flex items-center gap-5 rounded-full bg-accent pl-7 pr-2 py-2 text-base font-semibold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-lg"
+            >
+              <span>Prenota la consulenza gratuita</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
           <div role="note" className="mx-auto mt-6 max-w-xl rounded-2xl border-2 border-accent bg-accent/10 p-5 text-left">
             <p className="font-display text-lg font-bold text-foreground">Attenzione: questo livello non è ancora convalidato</p>
             <p className="mt-1 text-sm text-foreground/80">È una stima automatica. Per avere il tuo livello reale deve essere convalidato da un docente certificato Cambridge, che valuta anche come parli e scrivi.</p>
@@ -111,14 +130,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           </ul>
           <div className="mt-8 flex flex-col items-center gap-4">
             <button
-              onClick={() => {
-                fbqTrack("Schedule", {
-                  content_name: "Speaking Test Booking",
-                  level: result.level,
-                  score: result.score,
-                });
-                setBookingOpen(true);
-              }}
+              onClick={openBooking}
               className="group flex items-center gap-5 rounded-full bg-accent pl-7 pr-2 py-2 text-base font-semibold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-lg"
             >
               <span>Prenota la consulenza gratuita</span>
