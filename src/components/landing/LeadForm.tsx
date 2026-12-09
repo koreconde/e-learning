@@ -373,6 +373,7 @@ export const LeadForm = ({ onSubmit }: LeadFormProps) => {
       <PhoneVerifyDialog
         open={verifyOpen}
         phone={pendingLead?.lead.phone ?? ""}
+        turnstileToken={turnstileToken}
         onOpenChange={setVerifyOpen}
         onVerified={handleVerified}
       />

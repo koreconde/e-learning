@@ -10,8 +10,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const access = await checkTestAccess(req);
-    if (!access.ok) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const access = await checkTestAccess(req, { kind: "tts", maxCalls: 30 });
+    if (!access.ok) {
+      return new Response(
+        JSON.stringify({ error: access.quotaExceeded ? "Limite audio raggiunto per questa sessione di test." : "Accesso al test non valido o scaduto." }),
+        { status: access.quotaExceeded ? 429 : 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) {
       return new Response(JSON.stringify({ error: "Missing LOVABLE_API_KEY" }), {

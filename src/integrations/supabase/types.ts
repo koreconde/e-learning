@@ -195,9 +195,11 @@ export type Database = {
           phone_verified: boolean
           referrer: string | null
           score: number | null
+          stt_calls: number
           test_access_expires_at: string | null
           timeline: string | null
           total: number | null
+          tts_calls: number
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
@@ -232,9 +234,11 @@ export type Database = {
           phone_verified?: boolean
           referrer?: string | null
           score?: number | null
+          stt_calls?: number
           test_access_expires_at?: string | null
           timeline?: string | null
           total?: number | null
+          tts_calls?: number
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -268,9 +272,11 @@ export type Database = {
           phone_verified?: boolean
           referrer?: string | null
           score?: number | null
+          stt_calls?: number
           test_access_expires_at?: string | null
           timeline?: string | null
           total?: number | null
+          tts_calls?: number
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -369,6 +375,10 @@ export type Database = {
     }
     Functions: {
       claim_health_monitor: { Args: { p_day: string }; Returns: boolean }
+      consume_test_audio_quota: {
+        Args: { _kind: string; _lead_token: string; _max_calls: number }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

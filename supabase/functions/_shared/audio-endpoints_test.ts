@@ -15,8 +15,12 @@ Deno.test("audio handlers deny public spending and serve authorized listening an
   let transcription: Handler | undefined;
   let paidCalls = 0;
   let expires = new Date(Date.now() + 60000).toISOString();
+  let quotaAllowed = true;
   globalThis.fetch = async (input) => {
     const url = String(input instanceof Request ? input.url : input);
+    if (url.includes("/rest/v1/rpc/consume_test_audio_quota")) {
+      return new Response(JSON.stringify(quotaAllowed), { headers: { "Content-Type": "application/json" } });
+    }
     if (url.startsWith("https://test-access.invalid/rest/")) return new Response(JSON.stringify({ completed: false, test_access_expires_at: expires }), { headers: { "Content-Type": "application/json" } });
     if (url.endsWith("/audio/speech")) {
       paidCalls++;
@@ -52,6 +56,11 @@ Deno.test("audio handlers deny public spending and serve authorized listening an
     const speaking = await transcription(request(audio, headers));
     assert(speaking.status === 200 && (await speaking.json()).text === "My name is Alex.", "Authorized speaking returns transcript");
     assert(paidCalls === 2, "Only authorized operations spend credits");
+    quotaAllowed = false;
+    assert((await speech(request({ text: validScript }, headers))).status === 429, "Quota-exceeded speech denied");
+    assert((await transcription(request(audio, headers))).status === 429, "Quota-exceeded transcription denied");
+    assert(paidCalls === 2, "Quota-exceeded operations never spend credits");
+    quotaAllowed = true;
     expires = new Date(Date.now() - 1000).toISOString();
     assert((await speech(request({ text: validScript }, headers))).status === 403, "Expired speech denied");
     assert((await transcription(request(audio, headers))).status === 403, "Expired transcription denied");

@@ -15,6 +15,7 @@ import { functionFailure } from "@/lib/service-errors";
 interface PhoneVerifyDialogProps {
   open: boolean;
   phone: string;
+  turnstileToken?: string;
   onOpenChange: (open: boolean) => void;
   onVerified: (verificationToken: string) => void;
 }
@@ -22,6 +23,7 @@ interface PhoneVerifyDialogProps {
 export const PhoneVerifyDialog = ({
   open,
   phone,
+  turnstileToken,
   onOpenChange,
   onVerified,
 }: PhoneVerifyDialogProps) => {
@@ -57,7 +59,7 @@ export const PhoneVerifyDialog = ({
     setError(null);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("phone-verify-start", {
-        body: { phone, channel },
+        body: turnstileToken ? { phone, channel, turnstileToken } : { phone, channel },
       });
       if (fnError || !data?.success) {
         const failure = await functionFailure(fnError, "Impossibile inviare il codice. Riprova.");
