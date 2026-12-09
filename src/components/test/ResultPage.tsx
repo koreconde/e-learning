@@ -12,6 +12,9 @@ const LEVELS: CEFRLevel[] = ["A1", "A2", "B1", "B2", "C1"];
 const CALENDLY_URL = "https://calendly.com/francescafilipp";
 const WHATSAPP_NUMBER = "393770268033";
 
+const BOOKING_BUTTON_CLASS =
+  "group flex items-center gap-5 rounded-full bg-accent pl-10 pr-3 py-4 text-lg font-bold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-2xl";
+
 interface ResultPageProps {
   result: Result;
   name: string;
@@ -67,11 +70,11 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           <div className="mt-6 flex justify-center">
             <button
               onClick={openBooking}
-              className="group flex items-center gap-5 rounded-full bg-accent pl-7 pr-2 py-2 text-base font-semibold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-lg"
+              className={BOOKING_BUTTON_CLASS}
             >
               <span>Prenota la consulenza gratuita</span>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
-                <ArrowRight className="h-4 w-4" />
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
+                <ArrowRight className="h-6 w-6" />
               </span>
             </button>
           </div>
@@ -131,11 +134,11 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           <div className="mt-8 flex flex-col items-center gap-4">
             <button
               onClick={openBooking}
-              className="group flex items-center gap-5 rounded-full bg-accent pl-7 pr-2 py-2 text-base font-semibold text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 md:text-lg"
+              className={BOOKING_BUTTON_CLASS}
             >
               <span>Prenota la consulenza gratuita</span>
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
-                <ArrowRight className="h-4 w-4" />
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5">
+                <ArrowRight className="h-6 w-6" />
               </span>
             </button>
             <a
