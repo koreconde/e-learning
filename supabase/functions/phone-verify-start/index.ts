@@ -3,6 +3,7 @@ import { z } from "npm:zod@3.23.8";
 import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.13.2";
 import { startVerification } from "../_shared/twilio-verify.ts";
 import { phoneVerificationError } from "../_shared/phone-verification-error.ts";
+import { isPhoneVerificationRateLimited } from "../_shared/phone-verification-rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -52,22 +53,10 @@ Deno.serve(async (req) => {
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     null;
 
-  // Rate limits:
-  // 1) Max 5 send attempts per IP per hour (prevents one caller from exhausting others' phones)
-  // 2) Max 5 send attempts per (phone, IP) per hour when IP is known, plus a global ceiling
-  //    so another IP cannot lock out the legitimate owner's phone.
+  // Limit sends for the same phone, scoped by connection and globally. Never cap
+  // all phones on one IP: the hosting platform can present a shared proxy IP for
+  // unrelated visitors, so a global IP cap would block innocent users.
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  if (ip) {
-    const { count: ipCount } = await supabase
-      .from("phone_verifications")
-      .select("id", { count: "exact", head: true })
-      .eq("ip", ip)
-      .gte("created_at", since);
-    if ((ipCount ?? 0) >= 5) {
-      return json({ error: "Troppi tentativi. Riprova tra un'ora." }, 429);
-    }
-  }
-
   const phoneQuery = supabase
     .from("phone_verifications")
     .select("id", { count: "exact", head: true })
@@ -77,17 +66,16 @@ Deno.serve(async (req) => {
     ? await phoneQuery.eq("ip", ip)
     : await phoneQuery;
 
-  if ((scopedPhoneCount ?? 0) >= 5) {
-    return json({ error: "Troppi tentativi. Riprova tra un'ora." }, 429);
-  }
-
   const { count: globalPhoneCount } = await supabase
     .from("phone_verifications")
     .select("id", { count: "exact", head: true })
     .eq("phone", phone)
     .gte("created_at", since);
 
-  if ((globalPhoneCount ?? 0) >= 20) {
+  if (isPhoneVerificationRateLimited({
+    samePhoneConnectionCount: scopedPhoneCount ?? 0,
+    samePhoneGlobalCount: globalPhoneCount ?? 0,
+  })) {
     return json({ error: "Troppi tentativi. Riprova tra un'ora." }, 429);
   }
 
