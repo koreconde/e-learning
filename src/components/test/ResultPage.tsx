@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { toast } from "sonner";
 import type { CEFRLevel, Result } from "@/data/questions";
 import { fbqTrack } from "@/lib/fpixel";
+import consultationVideo from "@/assets/consultation-video.mp4.asset.json";
+import consultationVideoPoster from "@/assets/consultation-video-poster.jpg.asset.json";
 
 const LEVELS: CEFRLevel[] = ["A1", "A2", "B1", "B2", "C1"];
 const CALENDLY_URL = "https://calendly.com/francescafilipp";
@@ -85,6 +87,22 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           <p className="mx-auto mt-4 max-w-xl text-background/70">
             Consulenza gratuita uno-a-uno: confermi il tuo livello reale e ricevi un percorso su misura. Scegli tu come preferisci.
           </p>
+          <div className="mx-auto mt-7 max-w-2xl">
+            <p className="mb-3 text-sm font-medium text-background/80">
+              Guarda questo breve video prima di prenotare
+            </p>
+            <div className="overflow-hidden rounded-2xl border border-background/15 bg-foreground shadow-elegant">
+              <video
+                src={consultationVideo.url}
+                poster={consultationVideoPoster.url}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="Video introduttivo alla consulenza gratuita"
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+          </div>
           <ul className="mx-auto mt-6 grid max-w-xl gap-2 text-left text-sm text-background/85 sm:grid-cols-2">
             <li className="flex gap-2"><span className="text-accent">●</span>Dura circa 30 minuti</li>
             <li className="flex gap-2"><span className="text-accent">●</span>Videochiamata su Google Meet</li>
