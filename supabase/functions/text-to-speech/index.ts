@@ -1,4 +1,5 @@
-import { requireTestAccess } from "../_shared/require-test-access.ts";
+import { checkTestAccess } from "../_shared/require-test-access.ts";
+import { ALLOWED_LISTENING_TEXTS } from "../_shared/listening-texts.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,7 +10,8 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    if (!(await requireTestAccess(req))) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const access = await checkTestAccess(req);
+    if (!access.ok) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) {
       return new Response(JSON.stringify({ error: "Missing LOVABLE_API_KEY" }), {
@@ -25,16 +27,23 @@ Deno.serve(async (req) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const normalizedText = text.trim();
+    if (!access.isService && !ALLOWED_LISTENING_TEXTS.has(normalizedText)) {
+      return new Response(JSON.stringify({ error: "Testo audio non autorizzato per questo test." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/speech", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "openai/gpt-4o-mini-tts",
-        input: text,
-        voice: typeof voice === "string" && voice ? voice : "nova",
+        input: normalizedText,
+        voice: access.isService && typeof voice === "string" && voice ? voice : "nova",
         response_format: "mp3",
-        speed: typeof speed === "number" ? speed : 0.95,
+        speed: access.isService && typeof speed === "number" ? speed : 0.95,
         instructions:
           "Speak as a warm, friendly female native English teacher. Clear, natural pronunciation, calm pace, neutral standard accent.",
       }),

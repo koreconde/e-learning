@@ -4,6 +4,7 @@ import { syncLeadToCrm, deriveSource } from "../_shared/crm-sync.ts";
 import { sendAuditedEmail } from "../_shared/send-audited-email.ts";
 import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
 import { logAdminNotificationFailure } from "../_shared/notification-log.ts";
+import { gradeSubmittedAnswers, sanitizeEmailFirstName } from "../_shared/adaptive-scoring.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,22 +12,15 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ErrorItemSchema = z.object({
-  questionNumber: z.number(),
-  level: z.string().max(20),
-  skill: z.string().max(40),
-  prompt: z.string().max(2000),
-  userAnswer: z.string().max(500),
-  correctAnswer: z.string().max(500),
+const AnswerItemSchema = z.object({
+  id: z.number().int().min(1).max(10000),
+  answer: z.union([z.number().int().min(0).max(10), z.string().max(100), z.null()]).default(null),
 });
 
 const BodySchema = z.object({
   leadToken: z.string().uuid(),
-  level: z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]),
-  score: z.number().int().min(0).max(1000),
-  total: z.number().int().min(0).max(1000),
-  errors: z.array(ErrorItemSchema).max(500),
-}).refine((d) => d.score <= d.total, { message: "score must be <= total", path: ["score"] });
+  answers: z.array(AnswerItemSchema).min(0).max(30),
+});
 
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -50,7 +44,8 @@ Deno.serve(async (req) => {
   if (!parsed.success) {
     return jsonResponse({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }, 400);
   }
-  const { leadToken, level, score, total, errors } = parsed.data;
+  const { leadToken, answers } = parsed.data;
+  const { level, score, total, errors } = gradeSubmittedAnswers(answers);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -93,10 +88,18 @@ Deno.serve(async (req) => {
   }
 
   const idemBase = leadToken;
+  const safeFirstName = sanitizeEmailFirstName(lead.name);
   const emailPayload = {
     name: lead.name,
     email: lead.email,
     phone: lead.phone,
+    level,
+    score,
+    total,
+    errors,
+  };
+  const leadEmailPayload = {
+    name: safeFirstName,
     level,
     score,
     total,
@@ -140,7 +143,7 @@ Deno.serve(async (req) => {
   // Send result to lead
   const leadEmailPromise = sendAuditedEmail(supabase, "test-result-lead", lead.email, {
       idempotencyKey: `test-result-lead-${idemBase}`,
-      templateData: emailPayload,
+      templateData: leadEmailPayload,
     })
     .catch((e) => console.error("lead email exception", e));
 

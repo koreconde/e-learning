@@ -15,6 +15,13 @@
       "when": 1796649192470,
       "tag": "0001_secure_verified_admin_grants_and_test_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796857117955,
+      "tag": "0002_restrict_has_role_to_self_or_service",
+      "breakpoints": true
     }
   ]
 }

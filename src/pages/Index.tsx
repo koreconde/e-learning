@@ -104,13 +104,18 @@ const Index = () => {
 
     const errors = details
       .filter((d) => !d.correct)
-      .map(({ correct, ...e }) => e);
+      .map(({ correct, questionId: _qid, rawAnswer: _raw, ...e }) => e);
+    const answers = details.map((d) => ({
+      id: d.questionId,
+      answer: Array.isArray(d.rawAnswer) ? d.rawAnswer.join(" ") : d.rawAnswer,
+    }));
 
     if (leadTokenRef.current) {
       supabase.functions
         .invoke("complete-test", {
           body: {
             leadToken: leadTokenRef.current,
+            answers,
             level: r.level,
             score: r.score,
             total: r.total,

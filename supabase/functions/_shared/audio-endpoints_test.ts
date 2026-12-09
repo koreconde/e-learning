@@ -38,11 +38,14 @@ Deno.test("audio handlers deny public spending and serve authorized listening an
     await import("../transcribe-audio/index.ts");
     if (!speech || !transcription) throw new Error("Handlers missing");
     const audio = { audio: btoa("recording-test-fixture"), mimeType: "audio/mp4" };
+    const validScript = "My name is Sarah and I am from London.";
     assert((await speech(request({ text: "Hello" }))).status === 403, "Public speech denied");
     assert((await transcription(request(audio))).status === 403, "Public transcription denied");
     assert(paidCalls === 0, "Denied requests never reach paid service");
     const headers = { "x-test-token": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" };
-    const listening = await speech(request({ text: "Hello" }, headers));
+    assert((await speech(request({ text: "Arbitrary text outside bank" }, headers))).status === 403, "Arbitrary visitor speech denied");
+    assert(paidCalls === 0, "Arbitrary speech never reaches paid service");
+    const listening = await speech(request({ text: validScript }, headers));
     assert(listening.status === 200, "Authorized listening succeeds");
     assert(listening.headers.get("Content-Type") === "audio/mpeg", "Listening retains binary audio");
     assert((await listening.arrayBuffer()).byteLength === 4, "Listening bytes preserved");
@@ -50,7 +53,7 @@ Deno.test("audio handlers deny public spending and serve authorized listening an
     assert(speaking.status === 200 && (await speaking.json()).text === "My name is Alex.", "Authorized speaking returns transcript");
     assert(paidCalls === 2, "Only authorized operations spend credits");
     expires = new Date(Date.now() - 1000).toISOString();
-    assert((await speech(request({ text: "Hello" }, headers))).status === 403, "Expired speech denied");
+    assert((await speech(request({ text: validScript }, headers))).status === 403, "Expired speech denied");
     assert((await transcription(request(audio, headers))).status === 403, "Expired transcription denied");
     assert(paidCalls === 2, "Expired operations never spend credits");
   } finally {

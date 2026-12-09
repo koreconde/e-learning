@@ -87,11 +87,15 @@ Deno.serve(async (req) => {
     .single();
   if (leadErr || !lead) return json({ error: "Lead non trovato" }, 404);
 
-  const eventTitle = title?.trim() || `Call EnglishInfinity · ${lead.name}`;
+  // External calendar invites always use a server-controlled template so caller text
+  // cannot be injected into emails sent to leads via Google Calendar.
+  const safeLeadName = String(lead.name || "Studente").replace(/[\r\n]+/g, " ").trim().slice(0, 80);
+  const eventTitle = `Call EnglishInfinity · ${safeLeadName}`;
   const eventDescription = [
-    description?.trim(),
+    "Consulenza gratuita uno-a-uno con docente certificato Cambridge (circa 30 minuti su Google Meet).",
+    "Ti consigliamo di collegarti con telecamera accesa da un ambiente silenzioso.",
     "",
-    `Lead: ${lead.name}`,
+    `Lead: ${safeLeadName}`,
     `Email: ${lead.email}`,
     `Telefono: ${lead.phone}`,
     lead.level ? `Livello test: ${lead.level}` : null,
@@ -138,9 +142,10 @@ Deno.serve(async (req) => {
   }
 
   // Update lead status to reflect that a meeting has been scheduled
+  const internalNotes = description?.trim().slice(0, 500);
   const meetingNote = `Meeting fissato per ${start.toLocaleString("it-IT", { timeZone: "Europe/Rome" })}${
     data.hangoutLink ? ` · ${data.hangoutLink}` : ""
-  }`;
+  }${internalNotes ? ` · Note: ${internalNotes}` : ""}`;
   await admin
     .from("leads")
     .update({

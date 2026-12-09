@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,6 +13,29 @@ const json = (b: unknown, s = 200) =>
 const MC_KEY = Deno.env.get("MAILCHIMP_API_KEY") ?? "";
 const MC_DC = (Deno.env.get("MAILCHIMP_SERVER_PREFIX") || MC_KEY.split("-")[1] || "").trim();
 const MC_BASE = MC_DC ? `https://${MC_DC}.api.mailchimp.com/3.0` : "";
+const MC_DEFAULT_LIST_ID = (Deno.env.get("MAILCHIMP_DEFAULT_LIST_ID") || "").trim();
+const MC_ID_RE = /^[a-zA-Z0-9_-]{4,64}$/;
+
+async function resolveOwnedListId(requestedListId: unknown): Promise<string | null> {
+  const raw = typeof requestedListId === "string" ? requestedListId.trim() : "";
+  if (!raw || !MC_ID_RE.test(raw)) return null;
+  if (MC_DEFAULT_LIST_ID) {
+    return raw === MC_DEFAULT_LIST_ID ? MC_DEFAULT_LIST_ID : null;
+  }
+  const r = await mc("/lists?count=50&fields=lists.id");
+  const lists: Array<{ id?: string }> = Array.isArray(r?.lists) ? r.lists : [];
+  const match = lists.find((l) => typeof l?.id === "string" && l.id === raw);
+  return match?.id ?? null;
+}
+
+async function resolveOwnedCampaignId(requestedCampaignId: unknown): Promise<string | null> {
+  const raw = typeof requestedCampaignId === "string" ? requestedCampaignId.trim() : "";
+  if (!raw || !MC_ID_RE.test(raw)) return null;
+  const r = await mc("/campaigns?count=50&fields=campaigns.id");
+  const campaigns: Array<{ id?: string }> = Array.isArray(r?.campaigns) ? r.campaigns : [];
+  const match = campaigns.find((c) => typeof c?.id === "string" && c.id === raw);
+  return match?.id ?? null;
+}
 
 async function mc(path: string, init: RequestInit = {}) {
   if (!MC_KEY || !MC_BASE) throw new Error("Mailchimp non configurato");
@@ -112,9 +136,35 @@ Deno.serve(async (req) => {
         if (!campaignId || !Array.isArray(emails) || emails.length === 0) {
           return json({ error: "campaignId ed email richiesti" }, 400);
         }
-        await mc(`/campaigns/${campaignId}/actions/test`, {
+        const verifiedCampaignId = await resolveOwnedCampaignId(campaignId);
+        if (!verifiedCampaignId) {
+          return json({ error: "Campagna non trovata o non autorizzata" }, 400);
+        }
+        const { data: allowRows } = await supabase.from("admin_allowlist").select("email");
+        const allowedEmails = new Set<string>([
+          ...ADMIN_NOTIFICATION_RECIPIENTS.map((e) => e.toLowerCase()),
+          ...((allowRows ?? []).map((r: { email: string }) => r.email.toLowerCase())),
+        ]);
+        if (userData.user.email) allowedEmails.add(userData.user.email.toLowerCase());
+
+        const normalized = Array.from(
+          new Set(
+            emails
+              .filter((e: unknown): e is string => typeof e === "string")
+              .map((e) => e.trim().toLowerCase())
+              .filter(Boolean),
+          ),
+        );
+        if (normalized.length === 0 || normalized.length > 5) {
+          return json({ error: "Puoi indicare tra 1 e 5 indirizzi amministratore." }, 400);
+        }
+        const disallowed = normalized.filter((e) => !allowedEmails.has(e));
+        if (disallowed.length > 0) {
+          return json({ error: "Le email di prova possono essere inviate solo agli indirizzi amministratore autorizzati." }, 400);
+        }
+        await mc(`/campaigns/${verifiedCampaignId}/actions/test`, {
           method: "POST",
-          body: JSON.stringify({ test_emails: emails, send_type: "html" }),
+          body: JSON.stringify({ test_emails: normalized, send_type: "html" }),
         });
         return json({ ok: true });
       }
@@ -132,7 +182,10 @@ Deno.serve(async (req) => {
       }
       case "sync_all_leads": {
         const { listId } = body;
-        if (!listId) return json({ error: "listId richiesto" }, 400);
+        const verifiedListId = await resolveOwnedListId(listId);
+        if (!verifiedListId) {
+          return json({ error: "Lista Mailchimp non valida o non autorizzata" }, 400);
+        }
         const { data: leads, error } = await supabase
           .from("leads")
           .select("name,email,phone,level,score,total,utm_source,utm_campaign,completed,completed_at,created_at")
@@ -165,7 +218,7 @@ Deno.serve(async (req) => {
         let added = 0, updated = 0, errs = 0;
         for (let i = 0; i < members.length; i += 500) {
           const chunk = members.slice(i, i + 500);
-          const r: any = await mc(`/lists/${listId}`, {
+          const r: any = await mc(`/lists/${verifiedListId}`, {
             method: "POST",
             body: JSON.stringify({ members: chunk, update_existing: true }),
           });

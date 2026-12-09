@@ -1,15 +1,19 @@
-import { requireTestAccess } from "../_shared/require-test-access.ts";
+import { checkTestAccess } from "../_shared/require-test-access.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-test-token",
 };
 
+const ALLOWED_MIME_PREFIXES = ["audio/webm", "audio/mp4", "audio/m4a", "audio/mpeg", "audio/wav", "audio/ogg"];
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    if (!(await requireTestAccess(req))) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const access = await checkTestAccess(req);
+    if (!access.ok) return new Response(JSON.stringify({ error: "Accesso al test non valido o scaduto." }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) {
       return new Response(JSON.stringify({ error: "Missing LOVABLE_API_KEY" }), {
@@ -31,14 +35,17 @@ Deno.serve(async (req) => {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    if (bytes.length > 10 * 1024 * 1024) {
+    if (bytes.length === 0 || bytes.length > MAX_AUDIO_BYTES) {
       return new Response(JSON.stringify({ error: "Audio too large" }), {
         status: 413,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const type = typeof mimeType === "string" && mimeType ? mimeType : "audio/webm";
+    const rawType = typeof mimeType === "string" ? mimeType.trim().toLowerCase() : "audio/webm";
+    const type = ALLOWED_MIME_PREFIXES.some((p) => rawType === p || rawType.startsWith(`${p};`))
+      ? rawType
+      : "audio/webm";
     const ext = type.includes("mp4") || type.includes("m4a")
       ? "mp4"
       : type.includes("mpeg") ? "mp3" : type.includes("wav") ? "wav" : "webm";

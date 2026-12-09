@@ -16,6 +16,7 @@ import {
 } from "./QuestionTypes";
 
 export interface AnsweredQuestion {
+  questionId: number;
   questionNumber: number;
   level: string;
   skill: string;
@@ -23,6 +24,7 @@ export interface AnsweredQuestion {
   userAnswer: string;
   correctAnswer: string;
   correct: boolean;
+  rawAnswer: number | string | string[] | null;
 }
 
 interface TestRunnerProps {
@@ -171,7 +173,7 @@ export const TestRunner = ({ onFinish }: TestRunnerProps) => {
     const correct = isAnswerCorrect(q, answer);
     const skill = (textAssisted && q.skill === 'Listening' ? 'Reading' : q.skill) as TestedSkill;
     const next = [...responses, { id: q.id, correct, skill }];
-    const nextDetails = [...details, { questionNumber: index + 1, level: q.level, skill, prompt: getPrompt(q), userAnswer: formatAnswer(q, answer), correctAnswer: getCorrectAnswer(q), correct }];
+    const nextDetails = [...details, { questionId: q.id, questionNumber: index + 1, level: q.level, skill, prompt: getPrompt(q), userAnswer: formatAnswer(q, answer), correctAnswer: getCorrectAnswer(q), correct, rawAnswer: answer }];
     setResponses(next);
     setDetails(nextDetails);
     setLocked(true);

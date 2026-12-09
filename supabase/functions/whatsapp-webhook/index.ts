@@ -42,9 +42,12 @@ Deno.serve(async (req) => {
 
     try {
       const body = JSON.parse(rawBody);
-      console.log("WhatsApp webhook event:", JSON.stringify(body));
-    } catch (e) {
-      console.error("Invalid JSON from WhatsApp webhook", e);
+      console.log("WhatsApp webhook event received", {
+        object: typeof body?.object === "string" ? body.object : null,
+        entryCount: Array.isArray(body?.entry) ? body.entry.length : 0,
+      });
+    } catch {
+      console.error("Invalid JSON from WhatsApp webhook");
     }
     return new Response("EVENT_RECEIVED", { status: 200 });
   }
