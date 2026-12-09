@@ -13,10 +13,10 @@ const CALENDLY_URL = "https://calendly.com/francescafilipp";
 const WHATSAPP_NUMBER = "393770268033";
 
 const BOOKING_BUTTON_CLASS =
-  "group inline-flex w-full max-w-md items-center justify-between gap-2.5 rounded-full bg-accent pl-5 pr-2 py-2.5 text-left text-[15px] font-bold leading-snug text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 sm:w-auto sm:max-w-none sm:justify-center sm:gap-5 sm:pl-9 sm:pr-3 sm:py-3.5 sm:text-xl md:text-2xl";
+  "group inline-flex w-full max-w-sm items-center justify-between gap-4 rounded-full bg-accent pl-7 pr-2.5 py-2.5 text-left text-lg font-bold leading-snug text-accent-foreground shadow-yellow transition-all hover:-translate-y-0.5 hover:bg-accent/90 sm:w-auto sm:max-w-none sm:justify-center sm:gap-5 sm:pl-9 sm:pr-3 sm:py-3.5 sm:text-xl md:text-2xl";
 
 const BOOKING_ARROW_CLASS =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5 sm:h-14 sm:w-14";
+  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform group-hover:translate-x-0.5 sm:h-14 sm:w-14";
 
 interface ResultPageProps {
   result: Result;
@@ -75,7 +75,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
               onClick={openBooking}
               className={BOOKING_BUTTON_CLASS}
             >
-              <span>Prenota la consulenza gratuita</span>
+              <span>Prenota consulenza</span>
               <span className={BOOKING_ARROW_CLASS}>
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
@@ -139,7 +139,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
               onClick={openBooking}
               className={BOOKING_BUTTON_CLASS}
             >
-              <span>Prenota la consulenza gratuita</span>
+              <span>Prenota consulenza</span>
               <span className={BOOKING_ARROW_CLASS}>
                 <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
