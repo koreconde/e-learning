@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.booking_click": {
+      "event_schema_version": 1,
+      "description": "A participant clicked a Prenota consulenza button on the result page.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "string"
+          },
+          "position": {
+            "enum": [
+              "top",
+              "after_video"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "position"
+        ],
+        "type": "object"
+      }
+    },
+    "project.consultation_video_completed": {
+      "event_schema_version": 1,
+      "description": "The consultation video on the result page was watched to the end.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "project.consultation_video_started": {
+      "event_schema_version": 1,
+      "description": "The consultation video on the result page started playing (once per page).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  }
+}

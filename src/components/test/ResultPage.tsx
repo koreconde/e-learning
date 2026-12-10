@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Mail, Share2, MessageCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,7 +27,9 @@ interface ResultPageProps {
 export const ResultPage = ({ result, name, email }: ResultPageProps) => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const shareText = encodeURIComponent(`Ho ottenuto il livello ${result.level} su Escape Campus! Prova anche tu il test gratuito.`);
-  const openBooking = () => {
+  const videoStartedRef = useRef(false);
+  const openBooking = (position: "top" | "after_video") => {
+    window.__lovableEvents?.track?.("project.booking_click", { position, level: result.level });
     fbqTrack("Schedule", {
       content_name: "Speaking Test Booking",
       level: result.level,
@@ -72,7 +74,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           </p>
           <div className="mt-6 flex justify-center">
             <button
-              onClick={openBooking}
+              onClick={() => openBooking("top")}
               className={BOOKING_BUTTON_CLASS}
             >
               <span>Prenota consulenza</span>
@@ -123,6 +125,12 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
                 controls
                 playsInline
                 preload="metadata"
+                onPlay={() => {
+                  if (videoStartedRef.current) return;
+                  videoStartedRef.current = true;
+                  window.__lovableEvents?.track?.("project.consultation_video_started", {});
+                }}
+                onEnded={() => window.__lovableEvents?.track?.("project.consultation_video_completed", {})}
                 aria-label="Video introduttivo alla consulenza gratuita"
                 className="aspect-video w-full object-cover"
               />
@@ -136,7 +144,7 @@ export const ResultPage = ({ result, name, email }: ResultPageProps) => {
           </ul>
           <div className="mt-8 flex flex-col items-center gap-4">
             <button
-              onClick={openBooking}
+              onClick={() => openBooking("after_video")}
               className={BOOKING_BUTTON_CLASS}
             >
               <span>Prenota consulenza</span>
