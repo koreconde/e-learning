@@ -4,6 +4,7 @@ import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.13.2";
 import { startVerification } from "../_shared/twilio-verify.ts";
 import { phoneVerificationError } from "../_shared/phone-verification-error.ts";
 import { isPhoneVerificationRateLimited } from "../_shared/phone-verification-rate-limit.ts";
+import { isStaleTokenOnly, verifyTurnstileToken } from "../_shared/turnstile.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,6 +15,7 @@ const corsHeaders = {
 const BodySchema = z.object({
   phone: z.string().trim().min(8).max(25),
   channel: z.enum(["whatsapp", "sms"]).optional().default("whatsapp"),
+  turnstileToken: z.string().min(10).max(2048),
 });
 
 function json(body: unknown, status = 200) {
@@ -35,7 +37,13 @@ Deno.serve(async (req) => {
   }
 
   const parsed = BodySchema.safeParse(payload);
-  if (!parsed.success) return json({ error: "Numero non valido" }, 400);
+  if (!parsed.success) {
+    const missingToken = parsed.error.issues.some((i) => i.path[0] === "turnstileToken");
+    return json(
+      { error: missingToken ? "Verifica anti-bot mancante. Ricarica la pagina e riprova." : "Numero non valido" },
+      missingToken ? 403 : 400,
+    );
+  }
 
   const parsedPhone = parsePhoneNumberFromString(parsed.data.phone, "IT");
   if (!parsedPhone || !parsedPhone.isValid()) {
@@ -71,6 +79,26 @@ Deno.serve(async (req) => {
     .select("id", { count: "exact", head: true })
     .eq("phone", phone)
     .gte("created_at", since);
+
+  // Bot check before any paid send. Turnstile tokens are single-use, so a
+  // resend may reuse an already-consumed token only when this phone already
+  // received a code within the last 30 minutes (the original send passed).
+  const turnstile = await verifyTurnstileToken(parsed.data.turnstileToken, ip);
+  if (!turnstile.ok) {
+    let allowResend = false;
+    if (isStaleTokenOnly(turnstile.codes)) {
+      const { count: recent } = await supabase
+        .from("phone_verifications")
+        .select("id", { count: "exact", head: true })
+        .eq("phone", phone)
+        .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString());
+      allowResend = (recent ?? 0) > 0;
+    }
+    if (!allowResend) {
+      console.warn("phone-verify-start turnstile rejected", turnstile.codes);
+      return json({ error: "Verifica anti-bot non riuscita. Ricarica la pagina e riprova." }, 403);
+    }
+  }
 
   if (isPhoneVerificationRateLimited({
     samePhoneConnectionCount: scopedPhoneCount ?? 0,

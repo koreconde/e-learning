@@ -24,4 +24,4 @@
 - Classify phone-provider funding/auth outages in one shared helper for send/check flows; block channel retries until the dialog is reopened and monitor balance read-only so service accessibility is not mistaken for funded delivery.
 - Restrict `public.has_role` to self-checks (`auth.uid()`) or `service_role`, scope phone-OTP rate limits per IP, keep external calendar invites and Mailchimp test/sync targets server-validated, and restrict visitor TTS to canonical listening scripts.
 - Grade test answers server-side in `complete-test` from `_shared/adaptive-scoring.ts` without echoing arbitrary free text into outbound result emails.
-- Enforce manager-only `leads.assigned_to` changes via a database trigger and cap per-session TTS/STT calls atomically through `consume_test_audio_quota`.
+- Enforce manager-only `leads.assigned_to` changes via a database trigger and cap per-session TTS/STT calls atomically through `consume_test_audio_quota`.- Require a server-verified Turnstile token in phone-verify-start before any paid send; a consumed token is accepted only as a resend to a phone that received a code within 30 minutes.
