@@ -88,6 +88,7 @@ interface LeadFormProps {
 
 export const LeadForm = ({ onSubmit }: LeadFormProps) => {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const [turnstileRevision, setTurnstileRevision] = useState(0);
   const [turnstileError, setTurnstileError] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [pendingLead, setPendingLead] = useState<{ lead: Lead; elapsedMs: number; honeypot: string } | null>(null);
@@ -155,6 +156,13 @@ export const LeadForm = ({ onSubmit }: LeadFormProps) => {
     }
     setVerifyOpen(true);
   });
+
+  const refreshTurnstile = () => {
+    // Turnstile tokens are single-use. Clear the consumed token immediately and
+    // remount the widget so channel switches and retries always use a fresh one.
+    setTurnstileToken("");
+    setTurnstileRevision((revision) => revision + 1);
+  };
 
   const handleVerified = async (phoneVerificationToken: string) => {
     if (!pendingLead) return;
@@ -339,16 +347,19 @@ export const LeadForm = ({ onSubmit }: LeadFormProps) => {
             {errors.consent && <p className="text-sm text-destructive">{errors.consent.message as string}</p>}
 
             <div className="pt-1">
-              <TurnstileWidget
-                onToken={(t) => {
-                  setTurnstileToken(t);
-                  setTurnstileError(false);
-                }}
-                onError={() => {
-                  setTurnstileToken("");
-                  setTurnstileError(true);
-                }}
-              />
+              {!verifyOpen && (
+                <TurnstileWidget
+                  key={turnstileRevision}
+                  onToken={(t) => {
+                    setTurnstileToken(t);
+                    setTurnstileError(false);
+                  }}
+                  onError={() => {
+                    setTurnstileToken("");
+                    setTurnstileError(true);
+                  }}
+                />
+              )}
               {turnstileError && (
                 <p className="mt-2 text-sm text-destructive">
                   Verifica anti-bot non completata. Ricarica la pagina e riprova.
@@ -374,6 +385,11 @@ export const LeadForm = ({ onSubmit }: LeadFormProps) => {
         open={verifyOpen}
         phone={pendingLead?.lead.phone ?? ""}
         turnstileToken={turnstileToken}
+        onTurnstileToken={(token) => {
+          setTurnstileToken(token);
+          setTurnstileError(false);
+        }}
+        onTurnstileConsumed={refreshTurnstile}
         onOpenChange={setVerifyOpen}
         onVerified={handleVerified}
       />

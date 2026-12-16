@@ -11,11 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { functionFailure } from "@/lib/service-errors";
+import { TurnstileWidget } from "./TurnstileWidget";
 
 interface PhoneVerifyDialogProps {
   open: boolean;
   phone: string;
-  turnstileToken?: string;
+  turnstileToken: string;
+  onTurnstileToken: (token: string) => void;
+  onTurnstileConsumed: () => void;
   onOpenChange: (open: boolean) => void;
   onVerified: (verificationToken: string) => void;
 }
@@ -24,6 +27,8 @@ export const PhoneVerifyDialog = ({
   open,
   phone,
   turnstileToken,
+  onTurnstileToken,
+  onTurnstileConsumed,
   onOpenChange,
   onVerified,
 }: PhoneVerifyDialogProps) => {
@@ -54,12 +59,13 @@ export const PhoneVerifyDialog = ({
   }, [cooldown]);
 
   const sendCode = async (channel: "whatsapp" | "sms" = "whatsapp") => {
-    if (serviceBlocked) return;
+    if (serviceBlocked || sending || !turnstileToken) return;
     setSending(true);
     setError(null);
+    let delivered = false;
     try {
       const { data, error: fnError } = await supabase.functions.invoke("phone-verify-start", {
-        body: turnstileToken ? { phone, channel, turnstileToken } : { phone, channel },
+        body: { phone, channel, turnstileToken },
       });
       if (fnError || !data?.success) {
         const failure = await functionFailure(fnError, "Impossibile inviare il codice. Riprova.");
@@ -70,9 +76,13 @@ export const PhoneVerifyDialog = ({
       setVerificationId(data.verificationId as string);
       setSentChannel(channel);
       setCooldown(45);
+      delivered = true;
     } catch {
       setError("Errore di rete. Riprova tra qualche istante.");
     } finally {
+      // A failed first send may already have consumed the token, but has no
+      // successful verification row to authorize the server's resend fallback.
+      if (!delivered) onTurnstileConsumed();
       setSending(false);
     }
   };
@@ -135,6 +145,18 @@ export const PhoneVerifyDialog = ({
 
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
+          {!turnstileToken && (
+            <div className="space-y-3 rounded-xl border p-4">
+              <p className="text-sm text-muted-foreground">
+                Per inviare un altro codice, completa di nuovo la verifica anti-bot.
+              </p>
+              <TurnstileWidget
+                onToken={onTurnstileToken}
+                onError={() => setError("Verifica anti-bot non riuscita. Riprova.")}
+              />
+            </div>
+          )}
+
           <Button
             type="button"
             onClick={submitCode}
@@ -148,7 +170,7 @@ export const PhoneVerifyDialog = ({
             <Button variant="link"
               type="button"
               onClick={() => sendCode("whatsapp")}
-              disabled={serviceBlocked || sending || cooldown > 0}
+              disabled={serviceBlocked || sending || !turnstileToken || cooldown > 0}
               className="text-muted-foreground underline underline-offset-4 disabled:opacity-50"
             >
               {cooldown > 0 ? `Rinvia tra ${cooldown}s` : "Rinvia su WhatsApp"}
@@ -156,7 +178,7 @@ export const PhoneVerifyDialog = ({
             <Button variant="link"
               type="button"
               onClick={() => sendCode("sms")}
-              disabled={serviceBlocked || sending || cooldown > 0}
+              disabled={serviceBlocked || sending || !turnstileToken || cooldown > 0}
               className="text-muted-foreground underline underline-offset-4 disabled:opacity-50"
             >
               Invia via SMS
