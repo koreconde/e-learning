@@ -297,6 +297,7 @@ export type Database = {
           ip: string | null
           phone: string
           token: string
+          turnstile_token_hash: string | null
           verified: boolean
           verified_at: string | null
         }
@@ -309,6 +310,7 @@ export type Database = {
           ip?: string | null
           phone: string
           token?: string
+          turnstile_token_hash?: string | null
           verified?: boolean
           verified_at?: string | null
         }
@@ -320,6 +322,7 @@ export type Database = {
           ip?: string | null
           phone?: string
           token?: string
+          turnstile_token_hash?: string | null
           verified?: boolean
           verified_at?: string | null
         }

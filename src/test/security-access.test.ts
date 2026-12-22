@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canReplaceLead, hasActiveTest, TEST_ACCESS_DURATION_MS } from "../../supabase/functions/_shared/test-access-policy";
+import { canCompleteTest, canReplaceLead, hasActiveTest, TEST_ACCESS_DURATION_MS, TEST_COMPLETION_GRACE_MS } from "../../supabase/functions/_shared/test-access-policy";
 import { setTestAccessToken, testAccessHeaders } from "../lib/test-access";
 
 describe("lead ownership", () => {
@@ -30,5 +30,17 @@ describe("paid test audio access", () => {
     expect(testAccessHeaders()).toEqual({ "x-test-token": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" });
     setTestAccessToken(null);
     expect(testAccessHeaders()).toEqual({});
+  });
+
+  it("accepts late results only within the grace period after access ends", () => {
+    const expires = "2026-12-07T13:30:00Z";
+    const end = Date.parse(expires);
+    const lead = { created_at: "2026-12-07T13:00:00Z", test_access_expires_at: expires };
+    expect(canCompleteTest(lead, end + 60 * 60 * 1000)).toBe(true);
+    expect(canCompleteTest(lead, end + TEST_COMPLETION_GRACE_MS + 1000)).toBe(false);
+    const legacy = { created_at: "2026-12-07T13:00:00Z", test_access_expires_at: null };
+    expect(canCompleteTest(legacy, end + 60 * 60 * 1000)).toBe(true);
+    expect(canCompleteTest(legacy, end + TEST_COMPLETION_GRACE_MS + 1000)).toBe(false);
+    expect(canCompleteTest({ created_at: null, test_access_expires_at: null })).toBe(false);
   });
 });

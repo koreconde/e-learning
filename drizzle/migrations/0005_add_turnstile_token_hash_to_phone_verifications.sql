@@ -1,0 +1,2 @@
+ALTER TABLE public.phone_verifications ADD COLUMN IF NOT EXISTS turnstile_token_hash text;
+COMMENT ON COLUMN public.phone_verifications.turnstile_token_hash IS 'SHA-256 of the anti-bot token that authorised this send; a resend may reuse a consumed token only when it matches.';

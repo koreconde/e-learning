@@ -4,7 +4,7 @@ import { parsePhoneNumberFromString } from "npm:libphonenumber-js@1.13.2";
 import { startVerification } from "../_shared/twilio-verify.ts";
 import { phoneVerificationError } from "../_shared/phone-verification-error.ts";
 import { isPhoneVerificationRateLimited } from "../_shared/phone-verification-rate-limit.ts";
-import { isStaleTokenOnly, verifyTurnstileToken } from "../_shared/turnstile.ts";
+import { hashTurnstileToken, isStaleTokenOnly, verifyTurnstileToken } from "../_shared/turnstile.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -81,8 +81,10 @@ Deno.serve(async (req) => {
     .gte("created_at", since);
 
   // Bot check before any paid send. Turnstile tokens are single-use, so a
-  // resend may reuse an already-consumed token only when this phone already
-  // received a code within the last 30 minutes (the original send passed).
+  // resend may reuse an already-consumed token only when that same token
+  // already authorised a send to this phone within the last 30 minutes. Matching
+  // on the token keeps strangers from probing or reusing another person's send.
+  const tokenHash = await hashTurnstileToken(parsed.data.turnstileToken);
   const turnstile = await verifyTurnstileToken(parsed.data.turnstileToken, ip);
   if (!turnstile.ok) {
     let allowResend = false;
@@ -91,6 +93,7 @@ Deno.serve(async (req) => {
         .from("phone_verifications")
         .select("id", { count: "exact", head: true })
         .eq("phone", phone)
+        .eq("turnstile_token_hash", tokenHash)
         .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString());
       allowResend = (recent ?? 0) > 0;
     }
@@ -118,7 +121,7 @@ Deno.serve(async (req) => {
 
   const { data: row, error } = await supabase
     .from("phone_verifications")
-    .insert({ phone, ip })
+    .insert({ phone, ip, turnstile_token_hash: tokenHash })
     .select("id")
     .single();
 

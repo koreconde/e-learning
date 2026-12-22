@@ -4,6 +4,7 @@ import { syncLeadToCrm, deriveSource } from "../_shared/crm-sync.ts";
 import { sendAuditedEmail } from "../_shared/send-audited-email.ts";
 import { ADMIN_NOTIFICATION_RECIPIENTS } from "../_shared/admin-recipients.ts";
 import { logAdminNotificationFailure } from "../_shared/notification-log.ts";
+import { canCompleteTest } from "../_shared/test-access-policy.ts";
 import { gradeSubmittedAnswers, sanitizeEmailFirstName } from "../_shared/adaptive-scoring.ts";
 
 const corsHeaders = {
@@ -55,12 +56,12 @@ Deno.serve(async (req) => {
   // Look up lead by token
   const { data: lead, error: lookupError } = await supabase
     .from("leads")
-    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, referrer, landing_url, created_at")
+    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, referrer, landing_url, created_at, test_access_expires_at")
     .eq("lead_token", leadToken)
     .maybeSingle();
 
   if (lookupError || !lead) {
-    console.warn("Lead token not found", { leadToken, lookupError });
+    console.warn("Lead token lookup failed", { reason: lookupError ? "lookup_error" : "not_found", code: lookupError?.code ?? null });
     // Silent success — likely a honeypot/spam pseudo-token
     return jsonResponse({ success: true });
   }
@@ -68,6 +69,11 @@ Deno.serve(async (req) => {
   // Prevent overwriting an already-completed test
   if (lead.completed) {
     return jsonResponse({ success: true, alreadyCompleted: true });
+  }
+
+  if (!canCompleteTest(lead)) {
+    console.warn("Test completion rejected: access expired");
+    return jsonResponse({ error: "Il tempo per completare il test è scaduto." }, 403);
   }
 
   const { error: updateError } = await supabase

@@ -21,3 +21,9 @@ export async function verifyTurnstileToken(
 export function isStaleTokenOnly(codes: string[]): boolean {
   return codes.length > 0 && codes.every((c) => c === "timeout-or-duplicate");
 }
+
+/** Fingerprint stored with a send so a consumed token can only be reused by whoever made that send. */
+export async function hashTurnstileToken(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
