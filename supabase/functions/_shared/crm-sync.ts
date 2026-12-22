@@ -26,8 +26,10 @@ export interface CrmLeadPayload {
   utm_campaign?: string | null;
   utm_content?: string | null;
   utm_term?: string | null;
+  fbclid?: string | null;
   referrer?: string | null;
   landing_url?: string | null;
+  landing_page?: string | null;
   note?: string | null;
 }
 

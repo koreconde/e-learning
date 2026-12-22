@@ -63,6 +63,7 @@ const BodySchema = z.object({
       utm_campaign: z.string().max(120).nullable().optional(),
       utm_content: z.string().max(120).nullable().optional(),
       utm_term: z.string().max(120).nullable().optional(),
+      fbclid: z.string().max(500).nullable().optional(),
       referrer: z.string().max(500).nullable().optional(),
       landing_url: z.string().max(500).nullable().optional(),
     })
@@ -287,6 +288,7 @@ Deno.serve(async (req) => {
       utm_campaign: data.attribution.utm_campaign ?? null,
       utm_content: data.attribution.utm_content ?? null,
       utm_term: data.attribution.utm_term ?? null,
+      fbclid: data.attribution.fbclid ?? null,
       referrer: data.attribution.referrer ?? null,
       landing_url: data.attribution.landing_url ?? null,
     };
@@ -331,8 +333,10 @@ Deno.serve(async (req) => {
     utm_campaign: data.attribution.utm_campaign ?? null,
     utm_content: data.attribution.utm_content ?? null,
     utm_term: data.attribution.utm_term ?? null,
+    fbclid: data.attribution.fbclid ?? null,
     referrer: data.attribution.referrer ?? null,
     landing_url: data.attribution.landing_url ?? null,
+    landing_page: data.attribution.landing_url ?? null,
   };
   const fonte = deriveSource(attribution);
   const crmPromise = syncLeadToCrm({

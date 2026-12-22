@@ -29,6 +29,13 @@
       "when": 1796858420926,
       "tag": "0003_harden_lead_assignment_and_audio_quotas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797971117142,
+      "tag": "0004_add_fbclid_to_leads",
+      "breakpoints": true
     }
   ]
 }

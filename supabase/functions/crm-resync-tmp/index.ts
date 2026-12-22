@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   const { data: leads, error } = await supabase
     .from("leads")
     .select(
-      "name,email,phone,goal,timeline,lead_score,lead_quality,level,score,total,completed,created_at,call_status,call_notes,assigned_to,utm_source,utm_medium,utm_campaign,utm_content,utm_term,referrer,landing_url",
+      "name,email,phone,goal,timeline,lead_score,lead_quality,level,score,total,completed,created_at,call_status,call_notes,assigned_to,utm_source,utm_medium,utm_campaign,utm_content,utm_term,fbclid,referrer,landing_url",
     )
     .gte("created_at", "2026-11-03T00:00:00Z")
     .order("created_at", { ascending: true });
@@ -36,8 +36,10 @@ Deno.serve(async (req) => {
       utm_campaign: lead.utm_campaign,
       utm_content: lead.utm_content,
       utm_term: lead.utm_term,
+      fbclid: lead.fbclid,
       referrer: lead.referrer,
       landing_url: lead.landing_url,
+      landing_page: lead.landing_url,
     };
     const fonte = deriveSource(attribution);
     try {

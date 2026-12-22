@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { readAdsAttribution } from "@/lib/ads-attribution";
 import { setTestAccessToken } from "@/lib/test-access";
+import { readLeadAttribution } from "@/lib/utm-attribution";
 
 type Stage = "landing" | "test" | "result";
 
@@ -29,16 +30,7 @@ const Index = () => {
   };
 
   const handleLeadSubmit = async (l: Lead, meta: LeadSubmitMeta) => {
-    const params = new URLSearchParams(window.location.search);
-    const attribution = {
-      utm_source: params.get("utm_source"),
-      utm_medium: params.get("utm_medium"),
-      utm_campaign: params.get("utm_campaign"),
-      utm_content: params.get("utm_content"),
-      utm_term: params.get("utm_term"),
-      referrer: document.referrer || null,
-      landing_url: window.location.href,
-    };
+    const attribution = readLeadAttribution();
 
     try {
       const { data, error } = await supabase.functions.invoke("submit-lead", {

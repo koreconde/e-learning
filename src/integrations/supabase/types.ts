@@ -182,6 +182,7 @@ export type Database = {
           email: string
           errors: Json | null
           eta: string | null
+          fbclid: string | null
           goal: string | null
           id: string
           landing_url: string | null
@@ -221,6 +222,7 @@ export type Database = {
           email: string
           errors?: Json | null
           eta?: string | null
+          fbclid?: string | null
           goal?: string | null
           id?: string
           landing_url?: string | null
@@ -259,6 +261,7 @@ export type Database = {
           email?: string
           errors?: Json | null
           eta?: string | null
+          fbclid?: string | null
           goal?: string | null
           id?: string
           landing_url?: string | null

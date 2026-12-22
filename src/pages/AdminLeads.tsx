@@ -137,6 +137,7 @@ type Lead = {
   utm_source: string | null;
   utm_campaign: string | null;
   utm_medium: string | null;
+  utm_content: string | null;
   referrer: string | null;
   landing_url: string | null;
   created_at: string;
@@ -250,7 +251,7 @@ export default function AdminLeads() {
   const loadLeads = async () => {
     const { data, error } = await supabase
       .from("leads")
-      .select("id,name,email,phone,level,score,total,completed,utm_source,utm_campaign,utm_medium,referrer,landing_url,created_at,completed_at,call_status,call_notes,call_updated_at,assigned_to,goal,timeline,lead_score,lead_quality")
+      .select("id,name,email,phone,level,score,total,completed,utm_source,utm_campaign,utm_medium,utm_content,referrer,landing_url,created_at,completed_at,call_status,call_notes,call_updated_at,assigned_to,goal,timeline,lead_score,lead_quality")
       .order("created_at", { ascending: false })
       .limit(1000);
     if (error) {
@@ -528,6 +529,7 @@ export default function AdminLeads() {
                 <TableHead>Email</TableHead>
                 <TableHead>Telefono</TableHead>
                 <TableHead>Fonte</TableHead>
+                <TableHead>Inserzione (utm_content)</TableHead>
                 <TableHead>Qualità</TableHead>
                 <TableHead>Obiettivo</TableHead>
                 <TableHead>Tempistica</TableHead>
@@ -543,7 +545,7 @@ export default function AdminLeads() {
             <TableBody>
               {filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={15} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={16} className="text-center text-muted-foreground py-8">
                     Nessun lead trovato
                   </TableCell>
                 </TableRow>
@@ -561,6 +563,9 @@ export default function AdminLeads() {
                       <Badge className={SOURCE_META[leadSource(l)].className}>
                         {SOURCE_META[leadSource(l)].label}
                       </Badge>
+                    </TableCell>
+                    <TableCell className="text-sm max-w-[180px] truncate" title={l.utm_content ?? undefined}>
+                      {l.utm_content || <span className="text-muted-foreground">—</span>}
                     </TableCell>
                     <TableCell>
                       {l.lead_quality ? (

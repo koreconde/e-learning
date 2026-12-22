@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
   // Look up lead by token
   const { data: lead, error: lookupError } = await supabase
     .from("leads")
-    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_url, created_at")
+    .select("id, name, email, phone, completed, goal, timeline, lead_score, lead_quality, utm_source, utm_medium, utm_campaign, utm_content, utm_term, fbclid, referrer, landing_url, created_at")
     .eq("lead_token", leadToken)
     .maybeSingle();
 
@@ -117,8 +117,10 @@ Deno.serve(async (req) => {
       utm_campaign: lead.utm_campaign ?? null,
       utm_content: lead.utm_content ?? null,
       utm_term: lead.utm_term ?? null,
+      fbclid: lead.fbclid ?? null,
       referrer: lead.referrer ?? null,
       landing_url: lead.landing_url ?? null,
+      landing_page: lead.landing_url ?? null,
     };
     const fonte = deriveSource(attribution);
     await syncLeadToCrm({
